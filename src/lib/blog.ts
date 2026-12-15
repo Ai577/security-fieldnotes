@@ -41,7 +41,7 @@ export const chapters: Chapter[] = [
       '寻址、交换与路由（IP、ARP、VLAN、NAT）',
       '传输协议（TCP、UDP）',
       '互联网应用协议（DNS、HTTP、TLS）',
-      '企业网络与信任边界',
+      '企业网络与信任边界（防火墙、VPN、反向代理与负载均衡）',
       '流量分析与网络排障',
       'C 语言、指针与内存管理',
       'C++ 对象模型与资源管理',
@@ -56,6 +56,7 @@ export const chapters: Chapter[] = [
     description: '分语言阅读代码，从数据流与内存缺陷追到根因、修复和回归证据。',
     topics: [
       '通用审计方法与数据流',
+      'Web 与 API 审计（鉴权与业务逻辑）',
       'Java 代码审计',
       'Python 代码审计',
       'Go 代码审计',
