@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import StudyPath from '../components/StudyPath.astro';
 import TopicList from '../components/TopicList.astro';
 import { chapters } from '../lib/blog';
 ---
@@ -9,7 +10,7 @@ import { chapters } from '../lib/blog';
     <header class="page-intro">
       <div class="page-mark"><Icon name="branch" size={24} /></div>
       <h1>网络安全知识树</h1>
-      <p>按渗透测试流程阅读，也可以展开代码审计、逆向、工控和硬件无线等专题。</p>
+      <p>每个目录都有学习路径和完成标准。展开知识节点可查看需要掌握的内容和参考资料。</p>
     </header>
     <div class="tree-layout">
       <nav class="tree-nav" aria-label="一级目录">
@@ -23,11 +24,13 @@ import { chapters } from '../lib/blog';
               <span class="branch-icon"><Icon name={chapter.icon} size={23} /></span>
               <div><h2 id={`${chapter.id}-title`}>{chapter.name}</h2><p>{chapter.description}</p></div>
             </header>
+            <StudyPath path={chapter.path} />
             {'stages' in chapter ? (
               <div class="tree-stages">
                 {chapter.stages.map((stage) => (
                   <section class="tree-stage" id={stage.id} aria-labelledby={`${stage.id}-title`}>
                     <header><h3 id={`${stage.id}-title`}>{stage.name}</h3><p>{stage.description}</p></header>
+                    <StudyPath path={stage.path} />
                     <TopicList category={stage.id} topics={stage.topics} />
                   </section>
                 ))}
@@ -42,7 +45,13 @@ import { chapters } from '../lib/blog';
 <script>
   function openTopicFromHash() {
     const topic = document.getElementById(window.location.hash.slice(1));
-    if (topic instanceof HTMLDetailsElement) topic.open = true;
+    if (!(topic instanceof HTMLDetailsElement)) return;
+
+    for (let parent = topic.parentElement?.closest('details'); parent; parent = parent.parentElement?.closest('details')) {
+      parent.open = true;
+    }
+    topic.open = true;
+    topic.scrollIntoView({ block: 'start' });
   }
 
   openTopicFromHash();

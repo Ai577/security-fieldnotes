@@ -1,6 +1,8 @@
 ---
 import Icon from './Icon.astro';
-import { posts, postUrl, topicTitle, type Topic } from '../lib/blog';
+import StudyContent from './StudyContent.astro';
+import { posts, postUrl } from '../lib/blog';
+import type { Topic } from '../lib/curriculum/types';
 
 interface Props {
   category: string;
@@ -9,29 +11,39 @@ interface Props {
 
 const { category, topics } = Astro.props;
 ---
-<ul class="topic-list">
+<ol class="topic-list">
   {topics.map((topic) => {
-    const title = topicTitle(topic);
-    const detail = typeof topic === 'string' ? undefined : topic;
-    const related = posts.filter((post) => post.category === category && post.topic === title);
+    const related = posts.filter((post) => post.category === category && post.topic === topic.title);
     return (
       <li>
-        {detail || related.length ? (
-          <details id={detail?.id}>
-            <summary>{title}<span>{detail ? `${detail.items.length} 个知识项` : `${related.length} 篇文章`}</span><Icon name="chevron" size={16} /></summary>
-            {detail && (
-              <ul class="topic-items">
-                {detail.items.map((item) => <li><strong>{item.name}</strong><p>{item.description}</p></li>)}
-              </ul>
-            )}
-            {related.length > 0 && (
-              <ul class="topic-posts">
-                {related.map((post) => <li><a href={postUrl(post.slug)}><Icon name="book" size={16} />{post.title}<Icon name="upRight" size={15} /></a></li>)}
-              </ul>
-            )}
-          </details>
-        ) : <p class="topic-pending">{title}<span>待更新</span></p>}
+        <details class="study-node" id={topic.id}>
+          <summary>
+            {topic.title}
+            {topic.children?.length
+              ? <span>{topic.children.length} 个知识项</span>
+              : related.length > 0 && <span>{related.length} 篇文章</span>}
+            <Icon name="chevron" size={16} />
+          </summary>
+          <StudyContent node={topic} />
+          {topic.children && topic.children.length > 0 && (
+            <ol class="topic-items" aria-label={`${topic.title}的学习顺序`}>
+              {topic.children.map((item) => (
+                <li>
+                  <details class="study-node" id={item.id}>
+                    <summary>{item.title}<Icon name="chevron" size={15} /></summary>
+                    <StudyContent node={item} />
+                  </details>
+                </li>
+              ))}
+            </ol>
+          )}
+          {related.length > 0 && (
+            <ul class="topic-posts">
+              {related.map((post) => <li><a href={postUrl(post.slug)}><Icon name="book" size={16} />{post.title}<Icon name="upRight" size={15} /></a></li>)}
+            </ul>
+          )}
+        </details>
       </li>
     );
   })}
-</ul>
+</ol>

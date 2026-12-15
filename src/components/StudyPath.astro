@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+import type { LearningPath } from '../lib/curriculum/types';
+
+interface Props {
+  path: LearningPath;
+}
+
+const { path } = Astro.props;
+---
+<details class="study-path">
+  <summary><Icon name="branch" size={17} />学习路径<Icon name="chevron" size={16} /></summary>
+  <dl>
+    <div><dt>学习前提</dt><dd>{path.prerequisites}</dd></div>
+    <div><dt>建议顺序</dt><dd>{path.sequence}</dd></div>
+    <div><dt>实践任务</dt><dd>{path.practice}</dd></div>
+    <div><dt>完成标准</dt><dd>{path.completion}</dd></div>
+  </dl>
+</details>

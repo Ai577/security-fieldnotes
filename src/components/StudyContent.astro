@@ -1,0 +1,25 @@
+---
+import { references } from '../lib/curriculum/references';
+import type { LearningNode } from '../lib/curriculum/types';
+import { url } from '../lib/blog';
+
+interface Props {
+  node: LearningNode;
+}
+
+const { node } = Astro.props;
+---
+<div class="study-content">
+  <strong class="study-label">需要掌握</strong>
+  <ul class="study-goals">
+    {node.goals.map((goal) => <li>{goal}</li>)}
+  </ul>
+  <strong class="study-label">相关资料</strong>
+  <ul class="study-references">
+    {node.readings.map(([source, focus]) => {
+      const reference = references[source];
+      const href = reference.href.startsWith('https://') ? reference.href : url(reference.href);
+      return <li><a href={href}>{reference.title}</a><p>{focus}</p></li>;
+    })}
+  </ul>
+</div>

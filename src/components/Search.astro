@@ -2,6 +2,9 @@
 import Icon from './Icon.astro';
 import { chapters, postUrl, posts, url } from '../lib/blog';
 const sections = chapters.flatMap((chapter) => 'stages' in chapter ? [chapter, ...chapter.stages] : [chapter]);
+const nodes = sections.flatMap((section) => 'topics' in section
+  ? section.topics.flatMap((topic) => [topic, ...(topic.children ?? [])].map((node) => ({ section, node })))
+  : []);
 ---
 <button type="button" class="search-launch" aria-haspopup="dialog" aria-controls="site-search" data-search-open>
   <Icon name="search" size={17} /><span>搜索</span><kbd>Ctrl K</kbd>
@@ -15,21 +18,16 @@ const sections = chapters.flatMap((chapter) => 'stages' in chapter ? [chapter, .
   <div class="search-results">
     <p class="search-status" aria-live="polite">浏览知识树与文章</p>
     <ul>
-      {sections.map((section) => {
-        const topics = 'topics' in section ? section.topics : [];
-        return (
-          <>
-            <li data-search-text={[section.name, section.description, ...topics.filter((topic) => typeof topic === 'string')].join(' ')}>
-              <a href={url(`tree/#${section.id}`)}><Icon name={section.icon} size={17} />{section.name}<small>知识树</small></a>
-            </li>
-            {topics.map((topic) => typeof topic !== 'string' && (
-              <li data-search-text={[section.name, topic.title, ...topic.items.flatMap((item) => [item.name, item.description])].join(' ')}>
-                <a href={url(`tree/#${topic.id}`)}><Icon name={section.icon} size={17} />{topic.title}<small>主题</small></a>
-              </li>
-            ))}
-          </>
-        );
-      })}
+      {sections.map((section) => (
+        <li data-search-text={[section.name, section.description].join(' ')}>
+          <a href={url(`tree/#${section.id}`)}><Icon name={section.icon} size={17} />{section.name}<small>知识树</small></a>
+        </li>
+      ))}
+      {nodes.map(({ section, node }) => (
+        <li data-search-text={[section.name, node.title, ...node.goals].join(' ')} data-search-query-only hidden>
+          <a href={url(`tree/#${node.id}`)}><Icon name={section.icon} size={17} />{node.title}<small>知识节点</small></a>
+        </li>
+      ))}
       {posts.map((post) => (
         <li data-search-text={[post.title, post.description, post.chapter.name, post.branch.name, post.topic, ...post.tags, post.rawContent()].join(' ')}>
           <a href={postUrl(post.slug)}><Icon name="book" size={17} />{post.title}<small>文章</small></a>
@@ -67,7 +65,7 @@ const sections = chapters.flatMap((chapter) => 'stages' in chapter ? [chapter, .
     let count = 0;
     for (const result of results) {
       const text = result.dataset.searchText?.toLowerCase() ?? '';
-      result.hidden = !terms.every((term) => text.includes(term));
+      result.hidden = terms.length ? !terms.every((term) => text.includes(term)) : result.hasAttribute('data-search-query-only');
       if (!result.hidden) count++;
     }
     status.textContent = terms.length ? (count ? `找到 ${count} 项结果` : '没有匹配结果，试试其他关键词。') : '浏览知识树与文章';
