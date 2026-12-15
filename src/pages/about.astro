@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/blog';
+---
+<Base title="关于" active="about/">
+  <div class="shell interior about-page">
+    <header class="page-intro">
+      <div class="page-mark"><Icon name="tree" size={25} /></div>
+      <h1>关于安全手记</h1>
+      <p>一份持续生长的网络安全学习笔记。</p>
+    </header>
+    <div class="prose">
+      <h2>这里记录什么</h2>
+      <p>理解安全问题，往往需要把网络、操作系统、应用和人的习惯放在同一张图里看。这个博客用知识树整理基础概念、工程设计和日常防护，再用文章写清楚每个具体问题。</p>
+      <h2>从哪里开始</h2>
+      <p>如果正在建立自己的学习路径，可以先看看系统与网络分支，再顺着 Web 安全或安全工程里的主题读下去。遇到一个具体问题时，站内搜索可以帮你找到对应的文章和分支。</p>
+      <p><a href={url('tree/')}>浏览安全知识树</a></p>
+    </div>
+  </div>
+</Base>

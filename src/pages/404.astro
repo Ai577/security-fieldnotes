@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/blog';
+---
+<Base title="页面未找到" active="missing">
+  <div class="shell interior">
+    <header class="page-intro">
+      <h1>页面未找到</h1>
+      <p>这个页面可能已移动。可以从首页或站内搜索继续查找。</p>
+      <a class="primary-button" href={url()}>返回首页 <Icon name="arrow" size={19} /></a>
+    </header>
+  </div>
+</Base>

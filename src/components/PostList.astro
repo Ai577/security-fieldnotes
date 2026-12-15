@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import { postUrl, posts } from '../lib/blog';
+const { items = posts } = Astro.props as { items?: typeof posts };
+---
+<ul class="post-list">
+  {items.map((post) => (
+    <li data-category={post.category}>
+      <a class="post-row" href={postUrl(post.slug)}>
+        <span class="post-badge">{post.branch.name}</span>
+        <span class="post-copy"><strong>{post.title}</strong><span>{post.description}</span></span>
+        <time datetime={post.date}>{post.date.replaceAll('-', '.')}</time>
+        <span class="post-arrow"><Icon name="upRight" size={19} /></span>
+      </a>
+    </li>
+  ))}
+</ul>

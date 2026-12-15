@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { branches, posts, postUrl } from '../lib/blog';
+---
+<Base title="知识树" active="tree/">
+  <div class="shell interior">
+    <header class="page-intro">
+      <div class="page-mark"><Icon name="branch" size={24} /></div>
+      <h1>安全知识树</h1>
+      <p>按分支浏览安全主题，展开节点查看关联文章。</p>
+    </header>
+    <div class="tree-layout">
+      <nav class="tree-nav" aria-label="知识分支">
+        <strong>知识分支</strong>
+        {branches.map((branch) => <a href={`#${branch.id}`}><Icon name={branch.icon} size={18} />{branch.name}<Icon name="chevron" size={15} /></a>)}
+      </nav>
+      <div class="tree-branches">
+        {branches.map((branch) => (
+          <section class="tree-branch" data-branch={branch.id} id={branch.id} aria-labelledby={`${branch.id}-title`}>
+            <header>
+              <span class="branch-icon"><Icon name={branch.icon} size={23} /></span>
+              <div><h2 id={`${branch.id}-title`}>{branch.name}</h2><p>{branch.description}</p></div>
+            </header>
+            <ul class="topic-list">
+              {branch.topics.map((topic) => {
+                const related = posts.filter((post) => post.category === branch.id && post.topic === topic);
+                return (
+                  <li>
+                    <details>
+                      <summary>{topic}<span>{related.length ? `${related.length} 篇文章` : '待更新'}</span><Icon name="chevron" size={16} /></summary>
+                      {related.length > 0 ? (
+                        <ul class="topic-posts">
+                          {related.map((post) => <li><a href={postUrl(post.slug)}><Icon name="book" size={16} />{post.title}<Icon name="upRight" size={15} /></a></li>)}
+                        </ul>
+                      ) : <p class="topic-empty">这个主题还没有文章。</p>}
+                    </details>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </div>
+</Base>

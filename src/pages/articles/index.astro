@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PostList from '../../components/PostList.astro';
+import { branches, posts } from '../../lib/blog';
+---
+<Base title="文章" active="articles/">
+  <div class="shell interior">
+    <header class="page-intro">
+      <div class="page-mark"><Icon name="book" size={24} /></div>
+      <h1>文章</h1>
+      <p>阅读学习笔记、工程实践和日常防护清单。</p>
+    </header>
+    <div class="article-filters" role="group" aria-label="按知识分支筛选文章" hidden>
+      <button data-filter="all" type="button" aria-pressed="true">全部</button>
+      {branches.map((branch) => <button data-filter={branch.id} type="button" aria-pressed="false">{branch.name}</button>)}
+    </div>
+    <p class="filter-status" aria-live="polite">共 {posts.length} 篇文章</p>
+    <PostList />
+  </div>
+</Base>
+<script>
+  const controls = document.querySelector<HTMLElement>('.article-filters')!;
+  const buttons = controls.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('.post-list [data-category]');
+  const status = document.querySelector('.filter-status')!;
+  controls.hidden = false;
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const category = button.dataset.filter;
+      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+      let count = 0;
+      for (const item of items) {
+        item.hidden = category !== 'all' && item.dataset.category !== category;
+        if (!item.hidden) count++;
+      }
+      status.textContent = count ? `共 ${count} 篇文章` : '这个分支还没有文章。';
+    });
+  }
+</script>

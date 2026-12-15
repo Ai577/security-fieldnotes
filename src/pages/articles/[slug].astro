@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { posts, postUrl, url } from '../../lib/blog';
+
+export function getStaticPaths() {
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = post;
+const headings = (await post.getHeadings()).filter((heading) => heading.depth === 2);
+const related = posts.find(({ branch, slug }) => branch.id === post.branch.id && slug !== post.slug);
+---
+<Base title={post.title} description={post.description} active="articles/">
+  <div class="shell interior article-shell">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <a href={url()}>首页</a><Icon name="chevron" size={13} /><a href={url('articles/')}>文章</a><Icon name="chevron" size={13} /><a href={url(`tree/#${post.category}`)}>{post.branch.name}</a>
+    </nav>
+    <div class:list={['reading-layout', headings.length > 0 && 'has-toc']}>
+      <article class="reading">
+        <header class="article-header">
+          <a class="post-badge" href={url(`tree/#${post.category}`)}>{post.branch.name}</a>
+          <h1>{post.title}</h1>
+          <p>{post.description}</p>
+          <div class="article-meta"><time datetime={post.date}>{post.date.replaceAll('-', '.')}</time><span>约 {post.minutes} 分钟阅读</span></div>
+        </header>
+        <div class="prose"><Content /></div>
+        {related && <a class="related-post" href={postUrl(related.slug)}><span><small>同分支文章</small>{related.title}</span><Icon name="arrow" size={19} /></a>}
+      </article>
+      {headings.length > 0 && (
+        <aside class="toc">
+          <nav aria-label="本文目录">
+            <strong>本文目录</strong>
+            <ul>{headings.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
+          </nav>
+        </aside>
+      )}
+    </div>
+  </div>
+</Base>
