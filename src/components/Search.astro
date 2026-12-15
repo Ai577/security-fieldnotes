@@ -15,11 +15,21 @@ const sections = chapters.flatMap((chapter) => 'stages' in chapter ? [chapter, .
   <div class="search-results">
     <p class="search-status" aria-live="polite">浏览知识树与文章</p>
     <ul>
-      {sections.map((section) => (
-        <li data-search-text={[section.name, section.description, ...('topics' in section ? section.topics : [])].join(' ')}>
-          <a href={url(`tree/#${section.id}`)}><Icon name={section.icon} size={17} />{section.name}<small>知识树</small></a>
-        </li>
-      ))}
+      {sections.map((section) => {
+        const topics = 'topics' in section ? section.topics : [];
+        return (
+          <>
+            <li data-search-text={[section.name, section.description, ...topics.filter((topic) => typeof topic === 'string')].join(' ')}>
+              <a href={url(`tree/#${section.id}`)}><Icon name={section.icon} size={17} />{section.name}<small>知识树</small></a>
+            </li>
+            {topics.map((topic) => typeof topic !== 'string' && (
+              <li data-search-text={[section.name, topic.title, ...topic.items.flatMap((item) => [item.name, item.description])].join(' ')}>
+                <a href={url(`tree/#${topic.id}`)}><Icon name={section.icon} size={17} />{topic.title}<small>主题</small></a>
+              </li>
+            ))}
+          </>
+        );
+      })}
       {posts.map((post) => (
         <li data-search-text={[post.title, post.description, post.chapter.name, post.branch.name, post.topic, ...post.tags, post.rawContent()].join(' ')}>
           <a href={postUrl(post.slug)}><Icon name="book" size={17} />{post.title}<small>文章</small></a>

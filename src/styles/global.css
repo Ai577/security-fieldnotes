@@ -66,11 +66,13 @@ kbd { font: 10px var(--mono); color: #626b5d; border: 1px solid #dfe4d7; border-
 .text-link:hover { text-decoration: underline; text-underline-offset: 5px; }
 .branch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
 .branch-card { position: relative; display: flex; flex-direction: column; min-height: 195px; padding: 19px 19px 17px; border: 1px solid var(--line); border-radius: 12px; background: #fdfdf9; transition: background .15s, border-color .15s, transform .15s; }
+.branch-card[data-branch="hardware"] { grid-column: 1 / -1; min-height: 150px; }
 .branch-card:hover { background: #f4f7ee; border-color: #a9b99e; transform: translateY(-3px); }
 .branch-icon { display: inline-grid; place-items: center; width: 43px; height: 43px; border-radius: 10px; background: #e8efdc; color: #426038; flex: none; }
 [data-branch="foundations"] .branch-icon, [data-branch="ics"] .branch-icon { background: #e5efeb; color: #3f6557; }
 [data-branch="code-audit"] .branch-icon { background: #f0efdb; color: #6a6636; }
 [data-branch="binary"] .branch-icon, [data-branch="detection"] .branch-icon { background: #eaece0; color: #565f43; }
+[data-branch="hardware"] .branch-icon { background: #eee8db; color: #785a39; }
 .branch-arrow { position: absolute; top: 22px; right: 19px; color: #63735b; }
 .branch-card h3 { margin-top: 14px; font-size: 18px; font-weight: 720; }
 .branch-card p { font-size: 13px; line-height: 1.65; color: var(--muted); margin: 6px 0 12px; }
@@ -124,6 +126,13 @@ a.post-badge:hover { background: #dfe8d3; }
 .topic-list summary:hover { background: #eef2e7; }
 .topic-list summary span, .topic-pending span { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 450; white-space: nowrap; }
 .topic-list details[open] summary svg { transform: rotate(90deg); }
+.topic-list details[id] { scroll-margin-top: 18px; }
+.topic-list details:target summary { background: #eef2e7; }
+.topic-items { margin: 0; padding: 0 8px 8px 17px; list-style: none; }
+.topic-items li { padding: 8px 0; font-size: 13px; line-height: 1.65; border-bottom: 1px solid var(--line); }
+.topic-items li:last-child { border-bottom: 0; }
+.topic-items strong { display: block; color: var(--ink); }
+.topic-items p { color: var(--muted); }
 .topic-posts a { display: flex; gap: 8px; align-items: center; padding: 9px 9px 12px 17px; font-size: 13px; color: var(--green); }
 .topic-posts a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .article-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }

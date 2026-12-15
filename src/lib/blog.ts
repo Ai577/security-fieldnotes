@@ -1,16 +1,23 @@
 import type { MarkdownInstance } from 'astro';
+import { hardwareTopics, type DetailedTopic } from './hardware-topics';
 
 export const site = {
   name: '安全手记',
-  description: '中文网络安全知识库，涵盖渗透测试流程、网络与系统基础、代码审计、二进制逆向、检测响应和工控安全。',
+  description: '中文网络安全知识库，涵盖渗透测试、网络与系统基础、代码审计、二进制逆向、检测响应、工控和硬件无线安全。',
 };
+
+export type Topic = string | DetailedTopic;
+
+export function topicTitle(topic: Topic) {
+  return typeof topic === 'string' ? topic : topic.title;
+}
 
 interface Branch {
   id: string;
   name: string;
   icon: string;
   description: string;
-  topics: string[];
+  topics: Topic[];
 }
 
 type Chapter = Branch | (Omit<Branch, 'topics'> & { stages: Branch[] });
@@ -105,6 +112,13 @@ export const chapters: Chapter[] = [
       '远程运维权限与工控事件响应',
     ],
   },
+  {
+    id: 'hardware',
+    name: '硬件与无线安全',
+    icon: 'radio',
+    description: '以 Flipper Zero 为例，读懂射频、标签、红外、嵌入式总线和外设日志。',
+    topics: hardwareTopics,
+  },
 ];
 
 const chapterBranches = chapters.flatMap((chapter) =>
@@ -128,13 +142,14 @@ export const readingOrder = Object.entries(
 ).map(([path, entry]) => {
   const slug = path.split('/').at(-1)!.replace(/\.md$/, '');
   const location = chapterBranches.find(({ branch }) => branch.id === entry.frontmatter.category);
-  if (!location?.branch.topics.includes(entry.frontmatter.topic)) {
+  const topicIndex = location?.branch.topics.findIndex((topic) => topicTitle(topic) === entry.frontmatter.topic) ?? -1;
+  if (!location || topicIndex < 0) {
     throw new Error(`请在 src/lib/blog.ts 中定义文章 ${slug} 对应的分类与主题`);
   }
-  return { ...entry, ...entry.frontmatter, slug, ...location };
+  return { ...entry, ...entry.frontmatter, slug, topicIndex, ...location };
 }).sort((first, second) =>
   branches.indexOf(first.branch) - branches.indexOf(second.branch)
-  || first.branch.topics.indexOf(first.topic) - second.branch.topics.indexOf(second.topic)
+  || first.topicIndex - second.topicIndex
   || first.date.localeCompare(second.date)
   || first.slug.localeCompare(second.slug),
 );

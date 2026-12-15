@@ -1,27 +1,36 @@
 ---
 import Icon from './Icon.astro';
-import { posts, postUrl } from '../lib/blog';
+import { posts, postUrl, topicTitle, type Topic } from '../lib/blog';
 
 interface Props {
   category: string;
-  topics: string[];
+  topics: Topic[];
 }
 
 const { category, topics } = Astro.props;
 ---
 <ul class="topic-list">
   {topics.map((topic) => {
-    const related = posts.filter((post) => post.category === category && post.topic === topic);
+    const title = topicTitle(topic);
+    const detail = typeof topic === 'string' ? undefined : topic;
+    const related = posts.filter((post) => post.category === category && post.topic === title);
     return (
       <li>
-        {related.length ? (
-          <details>
-            <summary>{topic}<span>{related.length} 篇文章</span><Icon name="chevron" size={16} /></summary>
-            <ul class="topic-posts">
-              {related.map((post) => <li><a href={postUrl(post.slug)}><Icon name="book" size={16} />{post.title}<Icon name="upRight" size={15} /></a></li>)}
-            </ul>
+        {detail || related.length ? (
+          <details id={detail?.id}>
+            <summary>{title}<span>{detail ? `${detail.items.length} 个知识项` : `${related.length} 篇文章`}</span><Icon name="chevron" size={16} /></summary>
+            {detail && (
+              <ul class="topic-items">
+                {detail.items.map((item) => <li><strong>{item.name}</strong><p>{item.description}</p></li>)}
+              </ul>
+            )}
+            {related.length > 0 && (
+              <ul class="topic-posts">
+                {related.map((post) => <li><a href={postUrl(post.slug)}><Icon name="book" size={16} />{post.title}<Icon name="upRight" size={15} /></a></li>)}
+              </ul>
+            )}
           </details>
-        ) : <p class="topic-pending">{topic}<span>待更新</span></p>}
+        ) : <p class="topic-pending">{title}<span>待更新</span></p>}
       </li>
     );
   })}

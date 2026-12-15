@@ -9,7 +9,7 @@ import { chapters } from '../lib/blog';
     <header class="page-intro">
       <div class="page-mark"><Icon name="branch" size={24} /></div>
       <h1>网络安全知识树</h1>
-      <p>按渗透测试流程阅读，或进入网络基础、代码审计、逆向、检测响应和工控专题。</p>
+      <p>按渗透测试流程阅读，也可以展开代码审计、逆向、工控和硬件无线等专题。</p>
     </header>
     <div class="tree-layout">
       <nav class="tree-nav" aria-label="一级目录">
@@ -39,3 +39,12 @@ import { chapters } from '../lib/blog';
     </div>
   </div>
 </Base>
+<script>
+  function openTopicFromHash() {
+    const topic = document.getElementById(window.location.hash.slice(1));
+    if (topic instanceof HTMLDetailsElement) topic.open = true;
+  }
+
+  openTopicFromHash();
+  window.addEventListener('hashchange', openTopicFromHash);
+</script>
