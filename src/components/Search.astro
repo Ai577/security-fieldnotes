@@ -8,11 +8,11 @@ import { branches, postUrl, posts, url } from '../lib/blog';
 <dialog id="site-search" aria-label="站内搜索">
   <div class="search-bar">
     <Icon name="search" size={21} />
-    <input type="search" aria-label="搜索关键词" placeholder="搜索知识分支或文章…" autocomplete="off" autofocus />
+    <input type="search" aria-label="搜索关键词" placeholder="搜索测试阶段或文章…" autocomplete="off" autofocus />
     <button type="button" class="icon-button" aria-label="关闭搜索" data-search-close><Icon name="close" size={19} /></button>
   </div>
   <div class="search-results">
-    <p class="search-status" aria-live="polite">浏览知识分支与文章</p>
+    <p class="search-status" aria-live="polite">浏览测试阶段与文章</p>
     <ul>
       {branches.map((branch) => (
         <li data-search-text={[branch.name, branch.description, ...branch.topics].join(' ')}>
@@ -59,7 +59,7 @@ import { branches, postUrl, posts, url } from '../lib/blog';
       result.hidden = !terms.every((term) => text.includes(term));
       if (!result.hidden) count++;
     }
-    status.textContent = terms.length ? (count ? `找到 ${count} 项结果` : '没有匹配结果，试试其他关键词。') : '浏览知识分支与文章';
+    status.textContent = terms.length ? (count ? `找到 ${count} 项结果` : '没有匹配结果，试试其他关键词。') : '浏览测试阶段与文章';
   });
   input.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown') results.find((item) => !item.hidden)?.querySelector('a')?.focus();

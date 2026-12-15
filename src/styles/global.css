@@ -64,13 +64,13 @@ kbd { font: 10px var(--mono); color: #626b5d; border: 1px solid #dfe4d7; border-
 .section-heading p { color: var(--muted); margin-top: 8px; font-size: 14px; }
 .text-link { display: inline-flex; gap: 8px; align-items: center; color: var(--green); font-size: 13px; font-weight: 660; white-space: nowrap; }
 .text-link:hover { text-decoration: underline; text-underline-offset: 5px; }
-.branch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+.branch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
 .branch-card { position: relative; display: flex; flex-direction: column; min-height: 195px; padding: 19px 19px 17px; border: 1px solid var(--line); border-radius: 12px; background: #fdfdf9; transition: background .15s, border-color .15s, transform .15s; }
 .branch-card:hover { background: #f4f7ee; border-color: #a9b99e; transform: translateY(-3px); }
 .branch-icon { display: inline-grid; place-items: center; width: 43px; height: 43px; border-radius: 10px; background: #e8efdc; color: #426038; flex: none; }
-[data-branch="systems"] .branch-icon { background: #e5efeb; color: #3f6557; }
-[data-branch="engineering"] .branch-icon { background: #f0efdb; color: #6a6636; }
-[data-branch="privacy"] .branch-icon { background: #eaece0; color: #565f43; }
+[data-branch="surface"] .branch-icon, [data-branch="impact"] .branch-icon { background: #e5efeb; color: #3f6557; }
+[data-branch="validation"] .branch-icon { background: #f0efdb; color: #6a6636; }
+[data-branch="privilege"] .branch-icon, [data-branch="persistence"] .branch-icon { background: #eaece0; color: #565f43; }
 .branch-arrow { position: absolute; top: 22px; right: 19px; color: #63735b; }
 .branch-card h3 { margin-top: 14px; font-size: 18px; font-weight: 720; }
 .branch-card p { font-size: 13px; line-height: 1.65; color: var(--muted); margin: 6px 0 12px; }
@@ -78,7 +78,7 @@ kbd { font: 10px var(--mono); color: #626b5d; border: 1px solid #dfe4d7; border-
 .latest { margin-block: 44px 58px; }
 .post-list, .topic-list, .topic-posts, .toc ul, .search-results ul { padding: 0; margin: 0; list-style: none; }
 .post-list { border-top: 1px solid var(--line); }
-.post-row { display: grid; grid-template-columns: 108px minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 20px 10px 20px 0; min-height: 85px; border-bottom: 1px solid var(--line); }
+.post-row { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 20px 10px 20px 0; min-height: 85px; border-bottom: 1px solid var(--line); }
 .post-row:hover { background: #f0f3e9; }
 .post-badge { width: fit-content; border-radius: 5px; background: #ebf0e3; color: #486339; font-size: 12px; line-height: 1.4; padding: 4px 8px; white-space: nowrap; }
 a.post-badge:hover { background: #dfe8d3; }
@@ -148,7 +148,11 @@ a.post-badge:hover { background: #dfe8d3; }
 .prose :not(pre) > code { font: .9em var(--mono); background: #eaf0e2; padding: .12em .35em; border-radius: 4px; }
 .prose pre { overflow: auto; padding: 16px; border-radius: 8px; line-height: 1.65; }
 .prose blockquote { margin-inline: 0; border-left: 3px solid #9cad8c; padding: 5px 15px; color: var(--muted); }
-.related-post { margin-top: 27px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 15px 18px; border: 1px solid var(--line); border-radius: 9px; color: var(--green); font-weight: 650; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.65; }
+.prose th, .prose td { padding: 8px 10px; text-align: left; border: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eef2e7; }
+.reading-nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 27px; }
+.related-post { flex: 1 1 200px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 15px 18px; border: 1px solid var(--line); border-radius: 9px; color: var(--green); font-weight: 650; }
 .related-post small { display: block; font-size: 12px; color: var(--muted); font-weight: 450; margin-bottom: 5px; }
 .related-post:hover { background: #eef2e7; }
 

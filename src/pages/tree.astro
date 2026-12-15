@@ -7,12 +7,12 @@ import { branches, posts, postUrl } from '../lib/blog';
   <div class="shell interior">
     <header class="page-intro">
       <div class="page-mark"><Icon name="branch" size={24} /></div>
-      <h1>安全知识树</h1>
-      <p>按分支浏览安全主题，展开节点查看关联文章。</p>
+      <h1>渗透测试知识树</h1>
+      <p>从范围与资产清单读到权限维护风险评估和复测。展开主题即可查看对应文章。</p>
     </header>
     <div class="tree-layout">
-      <nav class="tree-nav" aria-label="知识分支">
-        <strong>知识分支</strong>
+      <nav class="tree-nav" aria-label="测试阶段">
+        <strong>测试阶段</strong>
         {branches.map((branch) => <a href={`#${branch.id}`}><Icon name={branch.icon} size={18} />{branch.name}<Icon name="chevron" size={15} /></a>)}
       </nav>
       <div class="tree-branches">

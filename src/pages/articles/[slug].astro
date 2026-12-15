@@ -1,16 +1,18 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import { posts, postUrl, url } from '../../lib/blog';
+import { readingOrder, postUrl, url } from '../../lib/blog';
 
 export function getStaticPaths() {
-  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+  return readingOrder.map((post) => ({ params: { slug: post.slug }, props: { post } }));
 }
 
 const { post } = Astro.props;
 const { Content } = post;
 const headings = (await post.getHeadings()).filter((heading) => heading.depth === 2);
-const related = posts.find(({ branch, slug }) => branch.id === post.branch.id && slug !== post.slug);
+const position = readingOrder.findIndex(({ slug }) => slug === post.slug);
+const previous = readingOrder[position - 1];
+const next = readingOrder[position + 1];
 ---
 <Base title={post.title} description={post.description} active="articles/">
   <div class="shell interior article-shell">
@@ -26,7 +28,12 @@ const related = posts.find(({ branch, slug }) => branch.id === post.branch.id &&
           <div class="article-meta"><time datetime={post.date}>{post.date.replaceAll('-', '.')}</time><span>约 {post.minutes} 分钟阅读</span></div>
         </header>
         <div class="prose"><Content /></div>
-        {related && <a class="related-post" href={postUrl(related.slug)}><span><small>同分支文章</small>{related.title}</span><Icon name="arrow" size={19} /></a>}
+        {(previous || next) && (
+          <nav class="reading-nav" aria-label="系列文章顺序">
+            {previous && <a class="related-post" rel="prev" href={postUrl(previous.slug)}><span><small>上一篇</small>{previous.title}</span></a>}
+            {next && <a class="related-post" rel="next" href={postUrl(next.slug)}><span><small>下一篇</small>{next.title}</span><Icon name="arrow" size={19} /></a>}
+          </nav>
+        )}
       </article>
       {headings.length > 0 && (
         <aside class="toc">
