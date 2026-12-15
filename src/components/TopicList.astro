@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import { posts, postUrl } from '../lib/blog';
+
+interface Props {
+  category: string;
+  topics: string[];
+}
+
+const { category, topics } = Astro.props;
+---
+<ul class="topic-list">
+  {topics.map((topic) => {
+    const related = posts.filter((post) => post.category === category && post.topic === topic);
+    return (
+      <li>
+        {related.length ? (
+          <details>
+            <summary>{topic}<span>{related.length} 篇文章</span><Icon name="chevron" size={16} /></summary>
+            <ul class="topic-posts">
+              {related.map((post) => <li><a href={postUrl(post.slug)}><Icon name="book" size={16} />{post.title}<Icon name="upRight" size={15} /></a></li>)}
+            </ul>
+          </details>
+        ) : <p class="topic-pending">{topic}<span>待更新</span></p>}
+      </li>
+    );
+  })}
+</ul>

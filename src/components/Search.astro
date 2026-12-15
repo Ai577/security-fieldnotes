@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
-import { branches, postUrl, posts, url } from '../lib/blog';
+import { chapters, postUrl, posts, url } from '../lib/blog';
+const sections = chapters.flatMap((chapter) => 'stages' in chapter ? [chapter, ...chapter.stages] : [chapter]);
 ---
 <button type="button" class="search-launch" aria-haspopup="dialog" aria-controls="site-search" data-search-open>
   <Icon name="search" size={17} /><span>搜索</span><kbd>Ctrl K</kbd>
@@ -8,19 +9,19 @@ import { branches, postUrl, posts, url } from '../lib/blog';
 <dialog id="site-search" aria-label="站内搜索">
   <div class="search-bar">
     <Icon name="search" size={21} />
-    <input type="search" aria-label="搜索关键词" placeholder="搜索测试阶段或文章…" autocomplete="off" autofocus />
+    <input type="search" aria-label="搜索关键词" placeholder="搜索目录、主题或文章…" autocomplete="off" autofocus />
     <button type="button" class="icon-button" aria-label="关闭搜索" data-search-close><Icon name="close" size={19} /></button>
   </div>
   <div class="search-results">
-    <p class="search-status" aria-live="polite">浏览测试阶段与文章</p>
+    <p class="search-status" aria-live="polite">浏览知识树与文章</p>
     <ul>
-      {branches.map((branch) => (
-        <li data-search-text={[branch.name, branch.description, ...branch.topics].join(' ')}>
-          <a href={url(`tree/#${branch.id}`)}><Icon name={branch.icon} size={17} />{branch.name}<small>知识树</small></a>
+      {sections.map((section) => (
+        <li data-search-text={[section.name, section.description, ...('topics' in section ? section.topics : [])].join(' ')}>
+          <a href={url(`tree/#${section.id}`)}><Icon name={section.icon} size={17} />{section.name}<small>知识树</small></a>
         </li>
       ))}
       {posts.map((post) => (
-        <li data-search-text={[post.title, post.description, post.branch.name, post.topic, ...post.tags, post.rawContent()].join(' ')}>
+        <li data-search-text={[post.title, post.description, post.chapter.name, post.branch.name, post.topic, ...post.tags, post.rawContent()].join(' ')}>
           <a href={postUrl(post.slug)}><Icon name="book" size={17} />{post.title}<small>文章</small></a>
         </li>
       ))}
@@ -59,7 +60,7 @@ import { branches, postUrl, posts, url } from '../lib/blog';
       result.hidden = !terms.every((term) => text.includes(term));
       if (!result.hidden) count++;
     }
-    status.textContent = terms.length ? (count ? `找到 ${count} 项结果` : '没有匹配结果，试试其他关键词。') : '浏览测试阶段与文章';
+    status.textContent = terms.length ? (count ? `找到 ${count} 项结果` : '没有匹配结果，试试其他关键词。') : '浏览知识树与文章';
   });
   input.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown') results.find((item) => !item.hidden)?.querySelector('a')?.focus();

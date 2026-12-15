@@ -1,44 +1,38 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { branches, posts, postUrl } from '../lib/blog';
+import TopicList from '../components/TopicList.astro';
+import { chapters } from '../lib/blog';
 ---
 <Base title="知识树" active="tree/">
   <div class="shell interior">
     <header class="page-intro">
       <div class="page-mark"><Icon name="branch" size={24} /></div>
-      <h1>渗透测试知识树</h1>
-      <p>从范围与资产清单读到权限维护风险评估和复测。展开主题即可查看对应文章。</p>
+      <h1>网络安全知识树</h1>
+      <p>按渗透测试流程阅读，或进入网络基础、代码审计、逆向、检测响应和工控专题。</p>
     </header>
     <div class="tree-layout">
-      <nav class="tree-nav" aria-label="测试阶段">
-        <strong>测试阶段</strong>
-        {branches.map((branch) => <a href={`#${branch.id}`}><Icon name={branch.icon} size={18} />{branch.name}<Icon name="chevron" size={15} /></a>)}
+      <nav class="tree-nav" aria-label="一级目录">
+        <strong>一级目录</strong>
+        {chapters.map((chapter) => <a href={`#${chapter.id}`}><Icon name={chapter.icon} size={18} />{chapter.name}<Icon name="chevron" size={15} /></a>)}
       </nav>
       <div class="tree-branches">
-        {branches.map((branch) => (
-          <section class="tree-branch" data-branch={branch.id} id={branch.id} aria-labelledby={`${branch.id}-title`}>
+        {chapters.map((chapter) => (
+          <section class="tree-branch" data-branch={chapter.id} id={chapter.id} aria-labelledby={`${chapter.id}-title`}>
             <header>
-              <span class="branch-icon"><Icon name={branch.icon} size={23} /></span>
-              <div><h2 id={`${branch.id}-title`}>{branch.name}</h2><p>{branch.description}</p></div>
+              <span class="branch-icon"><Icon name={chapter.icon} size={23} /></span>
+              <div><h2 id={`${chapter.id}-title`}>{chapter.name}</h2><p>{chapter.description}</p></div>
             </header>
-            <ul class="topic-list">
-              {branch.topics.map((topic) => {
-                const related = posts.filter((post) => post.category === branch.id && post.topic === topic);
-                return (
-                  <li>
-                    <details>
-                      <summary>{topic}<span>{related.length ? `${related.length} 篇文章` : '待更新'}</span><Icon name="chevron" size={16} /></summary>
-                      {related.length > 0 ? (
-                        <ul class="topic-posts">
-                          {related.map((post) => <li><a href={postUrl(post.slug)}><Icon name="book" size={16} />{post.title}<Icon name="upRight" size={15} /></a></li>)}
-                        </ul>
-                      ) : <p class="topic-empty">这个主题还没有文章。</p>}
-                    </details>
-                  </li>
-                );
-              })}
-            </ul>
+            {'stages' in chapter ? (
+              <div class="tree-stages">
+                {chapter.stages.map((stage) => (
+                  <section class="tree-stage" id={stage.id} aria-labelledby={`${stage.id}-title`}>
+                    <header><h3 id={`${stage.id}-title`}>{stage.name}</h3><p>{stage.description}</p></header>
+                    <TopicList category={stage.id} topics={stage.topics} />
+                  </section>
+                ))}
+              </div>
+            ) : <TopicList category={chapter.id} topics={chapter.topics} />}
           </section>
         ))}
       </div>

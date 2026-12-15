@@ -2,18 +2,18 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import PostList from '../../components/PostList.astro';
-import { branches, readingOrder } from '../../lib/blog';
+import { chapters, readingOrder } from '../../lib/blog';
 ---
 <Base title="文章" active="articles/">
   <div class="shell interior">
     <header class="page-intro">
       <div class="page-mark"><Icon name="book" size={24} /></div>
       <h1>文章</h1>
-      <p>按测试流程阅读，或筛选你正在关注的阶段。</p>
+      <p>按知识树目录浏览，或筛选你感兴趣的专题。</p>
     </header>
-    <div class="article-filters" role="group" aria-label="按测试阶段筛选文章" hidden>
+    <div class="article-filters" role="group" aria-label="按一级目录筛选文章" hidden>
       <button data-filter="all" type="button" aria-pressed="true">全部</button>
-      {branches.map((branch) => <button data-filter={branch.id} type="button" aria-pressed="false">{branch.name}</button>)}
+      {chapters.map((chapter) => <button data-filter={chapter.id} type="button" aria-pressed="false">{chapter.name}</button>)}
     </div>
     <p class="filter-status" aria-live="polite">共 {readingOrder.length} 篇文章</p>
     <PostList items={readingOrder} />
@@ -34,7 +34,7 @@ import { branches, readingOrder } from '../../lib/blog';
         item.hidden = category !== 'all' && item.dataset.category !== category;
         if (!item.hidden) count++;
       }
-      status.textContent = count ? `共 ${count} 篇文章` : '这个阶段还没有文章。';
+      status.textContent = count ? `共 ${count} 篇文章` : '这个目录还没有文章。';
     });
   }
 </script>

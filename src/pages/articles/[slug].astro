@@ -10,14 +10,16 @@ export function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = post;
 const headings = (await post.getHeadings()).filter((heading) => heading.depth === 2);
-const position = readingOrder.findIndex(({ slug }) => slug === post.slug);
-const previous = readingOrder[position - 1];
-const next = readingOrder[position + 1];
+const series = readingOrder.filter(({ chapter }) => chapter.id === post.chapter.id);
+const position = series.findIndex(({ slug }) => slug === post.slug);
+const previous = series[position - 1];
+const next = series[position + 1];
 ---
 <Base title={post.title} description={post.description} active="articles/">
   <div class="shell interior article-shell">
     <nav class="breadcrumb" aria-label="当前位置">
-      <a href={url()}>首页</a><Icon name="chevron" size={13} /><a href={url('articles/')}>文章</a><Icon name="chevron" size={13} /><a href={url(`tree/#${post.category}`)}>{post.branch.name}</a>
+      <a href={url()}>首页</a><Icon name="chevron" size={13} /><a href={url('articles/')}>文章</a><Icon name="chevron" size={13} /><a href={url(`tree/#${post.chapter.id}`)}>{post.chapter.name}</a>
+      {post.chapter.id !== post.category && <><Icon name="chevron" size={13} /><a href={url(`tree/#${post.category}`)}>{post.branch.name}</a></>}
     </nav>
     <div class:list={['reading-layout', headings.length > 0 && 'has-toc']}>
       <article class="reading">

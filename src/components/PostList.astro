@@ -5,7 +5,7 @@ const { items = posts } = Astro.props as { items?: typeof posts };
 ---
 <ul class="post-list">
   {items.map((post) => (
-    <li data-category={post.category}>
+    <li data-category={post.chapter.id}>
       <a class="post-row" href={postUrl(post.slug)}>
         <span class="post-badge">{post.branch.name}</span>
         <span class="post-copy"><strong>{post.title}</strong><span>{post.description}</span></span>
