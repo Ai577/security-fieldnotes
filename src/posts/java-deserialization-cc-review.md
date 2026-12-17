@@ -1,22 +1,39 @@
 ---
 title: "Java 反序列化审计｜理解 Commons Collections 相关风险"
-description: "从正常的对象恢复流程理解 CC 风险，核对反序列化入口、运行时依赖、对象过滤和修复验收。"
+description: "说明常见 CC1 到 CC7 的统计口径、依赖分支和历史修复，再从正常的对象恢复流程理解反序列化风险。"
 date: "2026-12-17"
 category: "code-audit"
 topic: "Java 代码审计"
-minutes: 10
+minutes: 12
 tags: ["Java", "反序列化", "Commons Collections", "CC 链", "ObjectInputFilter", "代码审计"]
 ---
 
 在 Java 反序列化语境里，CC 通常指涉及 Apache Commons Collections 的一类历史风险。审计时，先确定谁控制输入、程序在哪个阶段恢复对象，以及运行环境里有哪些类。对每一项判断都记录版本、配置和证据。Apache 的安全公告记录了 3.2.2 与 4.1 中相关历史修复，实际审计要核对部署产物和生效配置。 [Apache Commons Collections 安全公告](https://commons.apache.org/proper/commons-collections/security.html)
 
+## CC1 到 CC7 一共有多少个
+
+按原始 ysoserial 项目主分支中 `CommonsCollections` 加数字的条目来数，共有 **7 个**，也就是通常说的 CC1 到 CC7。这里的数字是示例名称。看到 CC8 等扩展编号时，可以先确认材料使用的是哪个项目或分支，再对照它采用的统计口径。公开研究也会同时纳入主分支、扩展分支和其他资料，因此样本范围可能更广。 [EASE 2024 · Java 反序列化依赖条件研究](https://conf.researchr.org/details/ease-2024/ease-2024-papers/4/Analyzing-Prerequisites-of-known-Deserialization-Vulnerabilities-on-Java-Applications)
+
+## 这些编号有什么区别
+
+第一层区别是所涉及的 Commons Collections 主版本。审计依赖清单时，用 Maven 坐标和包名前缀确认自己看到的是哪个分支。
+
+| 常见示例编号 | 所涉及的分支 | Apache 公告中的历史修复 |
+| --- | --- | --- |
+| CC1、CC3、CC5、CC6、CC7 | 3.x | 3.2.2 默认禁用相关不安全类的反序列化 |
+| CC2、CC4 | 4.x | 4.1 移除了相关不安全类的 Java 序列化支持 |
+
+在 Maven 清单中，3.x 对应 `commons-collections:commons-collections`，4.x 对应 `org.apache.commons:commons-collections4`。4.x 的 Java 包名前缀改成了 `org.apache.commons.collections4`，因此两个分支可以同时出现在一个 classpath 中。发现 4.x 时，仍要在实际部署包里核对传递依赖是否也带入了 3.x，并分别记录版本。上表的版本用于说明当时的修复方式，升级决策应查阅项目当前的安全公告和所用版本的维护状态。 [Apache Commons Collections 4.0 发布说明](https://commons.apache.org/proper/commons-collections/release_4_0.html) · [Apache Commons Collections 安全公告](https://commons.apache.org/proper/commons-collections/security.html)
+
+第二层区别在示例涉及的对象关系和恢复行为。同一库分支会有多个编号，JDK 实现、部署包内实际存在的类以及输入过滤也会影响风险判断。审计记录里，编号可作为历史案例索引。实际结论要写明「可达的读取入口、字节来源、部署依赖和生效过滤策略」，再区分已经确认和仍待核实的条件。 [EASE 2024 · Java 反序列化依赖条件研究](https://conf.researchr.org/details/ease-2024/ease-2024-papers/4/Analyzing-Prerequisites-of-known-Deserialization-Vulnerabilities-on-Java-Applications) · [Oracle ObjectInputFilter API](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/ObjectInputFilter.html)
+
 ## 从正常的对象恢复流程看调用边界
 
-设想一个**本地、受控**的文档快照读取器。其业务只消费文档编号和标题。以普通 Java 对象序列化为例，读取过程涉及以下环节。数组、枚举和字符串等类型有各自的处理规则。 [Java 对象序列化规范 · 对象输入](https://docs.oracle.com/en/java/javase/21/docs/specs/serialization/input.html)
+设想一个**本地、受控**的文档快照读取器。其业务只消费文档编号和标题，并通过 `ObjectInputStream` 读入对象。以普通 Java 对象序列化为例，读取过程涉及以下环节。数组、枚举和字符串等类型有各自的处理规则。 [Java 对象序列化规范 · 对象输入](https://docs.oracle.com/en/java/javase/21/docs/specs/serialization/input.html)
 
 | 环节 | 正常作用 | 防守侧要核对的证据 |
 | --- | --- | --- |
-| 输入进入读流 | 应用把字节交给 `ObjectInputStream` | 数据来自当前进程固定生成的文件、可被替换的存储，还是服务间请求 |
+| 输入进入读流 | 应用把字节交给对象输入流 | 数据来自当前进程固定生成的文件、可被替换的存储，还是服务间请求 |
 | 调用流的 `readObject()` | 由读流驱动对象图重建，包括相关类型和引用 | 读取前设置了哪项过滤策略，最终生效策略如何记录 |
 | 恢复对象状态 | 运行时按类型恢复字段；类定义了专用恢复逻辑时，可在这个过程中参与 | 允许的类型是否只承载业务数据，有无可观察到的外部副作用 |
 | 读流返回到调用者 | 业务代码才能检查结果、转换类型并执行业务验证 | 字段范围、权限和资源归属在什么地方核对，拒绝后是否退出流程 |
