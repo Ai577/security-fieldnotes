@@ -1,10 +1,10 @@
 ---
 title: "逆向分析常用汇编指令｜x86-64 与 ARM64 对照"
-description: "用可对照的代码片段理解访存、计算、比较、条件分支、栈和函数调用。"
+description: "用 x86-64 和 ARM64 的代码片段理解常用指令，并逐词解释 mov、ret、eax、edi、keep 和 jbe。"
 date: "2026-12-17"
 category: "binary"
 topic: "反汇编与反编译"
-minutes: 13
+minutes: 16
 tags: ["逆向分析", "汇编", "x86-64", "ARM64", "条件跳转", "调用约定"]
 ---
 
@@ -71,7 +71,11 @@ done:
 ret
 ```
 
-再用 System V x86-64 调用约定读同一个逻辑。第一个 32 位整数参数在 `edi`，返回值在 `eax`。
+上面的 `#10` 是立即数 10，`done:` 是代码位置标签。`b.ls done` 在无符号的「小于或等于」条件成立时跳到该位置。条件成立就保留 `w0` 中的原值，条件不成立则执行 `mov w0, #10`，最后都由 `ret` 返回。
+
+## 逐词读懂 x86-64 汇编
+
+同一个例子用 System V x86-64 调用约定表达时，第一个 32 位整数参数放在 `edi`，返回值放在 `eax`。下面的片段把输入限制在上限 10。
 
 ```asm
 cmp edi, 10
@@ -83,4 +87,24 @@ mov eax, edi
 ret
 ```
 
-`b.ls` 和 `jbe` 在对应比较之后都表示无符号「小于或等于」。三个输入的返回值依次是 `7`、`10` 和 `10`，对应 `return value > 10u ? 10u : value;`。这两段是讲解用的指令序列。编译同一个 C 函数时，优化器也可能用条件选择实现相同语义。 [返回逆向分析学习路线](../reverse-engineering-roadmap/)
+| 词或符号 | 在这段汇编中的意思 |
+| --- | --- |
+| `mov` | Move，复制一个值。Intel 语法用 `mov 目标, 来源`，所以 `mov eax, edi` 将 `edi` 的值复制给 `eax`，`edi` 原值保留。 |
+| `ret` | Return，函数返回。本例的 `ret` 从栈顶取回先前由调用保存的返回地址，控制流回到调用者。调用者按约定从 `eax` 读取结果。 |
+| `eax` | `rax` 的低 32 位。在此作为返回值寄存器，`mov eax, 10` 将本次返回值设为 10。 |
+| `edi` | `rdi` 的低 32 位。此例按 System V AMD64 调用约定由它承载第一个 32 位整数参数，也就是输入 `value`。 |
+| `keep` | 作者起的标签名，指向 `mov eax, edi` 所在位置。`keep:` 定义标签，`jbe keep` 引用它。这里的英文意在提示保留原值。 |
+| `jbe` | Jump if Below or Equal。按无符号比较，小于或等于就跳转。配合上一行 `cmp edi, 10`，意思是「如果 `edi <= 10`，就跳到 `keep`」。 |
+| `cmp` | Compare，比较两个值。`cmp edi, 10` 根据 `edi - 10` 的结果更新标志位，原来的 `edi` 值保留。 |
+| `10` | 写在指令中的十进制常量，称为立即数。比较时它是上限，赋值时它是返回值。 |
+| `,` / `:` | 逗号分隔操作数，冒号标记标签的定义。 |
+
+`jbe` 读取比较留下的标志位。对本例的无符号比较，`CF=1` 表示减法发生借位，对应小于 10。`ZF=1` 表示比较结果为零，对应等于 10。满足任意一个条件都会跳到 `keep`。 [Intel 指令参考](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html) · [System V AMD64 ABI](https://gitlab.com/x86-psABIs/x86-64-ABI/-/blob/master/x86-64-ABI/low-level-sys-info.tex) · [GNU 汇编器标签语法](https://sourceware.org/binutils/docs/as/Labels.html)
+
+| 输入 `edi` | `jbe keep` 的结果 | 返回值 `eax` |
+| --- | --- | --- |
+| `7` | 小于 10，跳到 `keep` 并复制输入 | `7` |
+| `10` | 等于 10，跳到 `keep` 并复制输入 | `10` |
+| `12` | 大于 10，顺序执行 `mov eax, 10` | `10` |
+
+整段对应 `return value > 10u ? 10u : value;`。两段汇编用于讲解同一个条件。编译实际 C 函数时，优化器也可能用条件选择实现相同语义。 [返回逆向分析学习路线](../reverse-engineering-roadmap/)
