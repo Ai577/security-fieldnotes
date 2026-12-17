@@ -47,3 +47,5 @@ tags: ["二进制", "ELF", "Mach-O", "PE", "AddressSanitizer", "崩溃诊断", "
 查平台文档，理解 ASLR、DEP/NX、栈保护和控制流保护分别约束什么。只在自有的正常构建上核对可观察的属性，记录工具给出的字段与所属平台。产出表格时，把文件声明、运行时观察和仍未知的状态分开记录。
 
 最后交付**构建与符号清单、一页根因说明、一份回归记录**。读者应能从其中任何一条结论找到对应的程序版本，以及支持这条结论的证据。 [Microsoft 漏洞缓解机制参考](https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference)
+
+文件结构篇演算了 ELF 与 PE 的地址换算。内存报告篇对照访问、分配、释放和修复证据，适合配合第二到第四阶段阅读。[二进制文件结构详解](../binary-file-formats-explained/) · [内存诊断报告详解](../memory-diagnostics-report/)
