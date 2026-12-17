@@ -43,6 +43,8 @@ export const references = {
   pe: { title: 'Microsoft PE 格式文档', href: 'https://learn.microsoft.com/en-us/windows/win32/debug/pe-format' },
   macho: { title: 'Apple Mach-O 文件结构定义', href: 'https://github.com/apple-oss-distributions/xnu/blob/main/EXTERNAL_HEADERS/mach-o/loader.h' },
   ghidra: { title: 'Ghidra 官方入门指南', href: 'https://ghidra.re/ghidra_docs/GhidraClass/Beginner/Introduction_to_Ghidra_Student_Guide.html' },
+  lldb: { title: 'LLDB 官方调试教程', href: 'https://lldb.llvm.org/use/tutorial.html' },
+  readobj: { title: 'LLVM Object Reader 手册', href: 'https://llvm.org/docs/CommandGuide/llvm-readobj.html' },
   gdb: { title: 'GNU GDB 用户手册', href: 'https://sourceware.org/gdb/current/onlinedocs/gdb.html/' },
   mitigations: { title: 'Microsoft 漏洞缓解机制参考', href: 'https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference' },
   attack: { title: 'MITRE ATT&CK 企业战术', href: 'https://attack.mitre.org/tactics/enterprise/' },
