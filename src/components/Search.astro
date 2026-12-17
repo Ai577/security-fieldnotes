@@ -18,6 +18,9 @@ const nodes = sections.flatMap((section) => 'topics' in section
   <div class="search-results">
     <p class="search-status" aria-live="polite">浏览知识树与文章</p>
     <ul>
+      <li data-search-text="汇编指令参考 汇编词典 助记符 寄存器 x86-64 ARM64 A64 SSE AVX AVX-512 AVX10 AMX APX SVE SME" data-search-assembly>
+        <a href={url('assembly/')}><Icon name="book" size={17} />汇编指令参考<small>查询工具</small></a>
+      </li>
       {sections.map((section) => (
         <li data-search-text={[section.name, section.description].join(' ')}>
           <a href={url(`tree/#${section.id}`)}><Icon name={section.icon} size={17} />{section.name}<small>知识树</small></a>
@@ -42,6 +45,9 @@ const nodes = sections.flatMap((section) => 'topics' in section
   const input = dialog.querySelector('input')!;
   const status = dialog.querySelector('.search-status')!;
   const results = Array.from(dialog.querySelectorAll<HTMLElement>('[data-search-text]'));
+  const assembly = dialog.querySelector<HTMLElement>('[data-search-assembly]')!;
+  const assemblyLink = assembly.querySelector<HTMLAnchorElement>('a')!;
+  const assemblyURL = assemblyLink.href;
 
   function openSearch() {
     if (!dialog.open) dialog.showModal();
@@ -67,6 +73,16 @@ const nodes = sections.flatMap((section) => 'topics' in section
       const text = result.dataset.searchText?.toLowerCase() ?? '';
       result.hidden = terms.length ? !terms.every((term) => text.includes(term)) : result.hasAttribute('data-search-query-only');
       if (!result.hidden) count++;
+    }
+    const mnemonic = input.value.trim();
+    if (assembly.hidden && count === 0 && /^[a-z][a-z0-9_.]{1,30}$/i.test(mnemonic)) {
+      const target = new URL(assemblyURL);
+      target.searchParams.set('q', mnemonic);
+      assemblyLink.href = target.href;
+      assembly.hidden = false;
+      count++;
+    } else {
+      assemblyLink.href = assemblyURL;
     }
     status.textContent = terms.length ? (count ? `找到 ${count} 项结果` : '没有匹配结果，试试其他关键词。') : '浏览知识树与文章';
   });

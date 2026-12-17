@@ -1,0 +1,3 @@
+This dataset contains data derived from Intel XED v2026.08.23 (https://github.com/intelxed/xed/tree/v2026.08.23), Copyright Intel Corporation, licensed under the Apache License, Version 2.0 (https://x86-64.net/licenses/intel-xed-LICENSE.txt). x86-64.net converted and reformatted it.
+
+This dataset contains data derived from the x86 intrinsic headers of Clang 23.1.2 (https://github.com/llvm/llvm-project/tree/llvmorg-23.1.2/clang/lib/Headers), part of the LLVM Project, licensed under the Apache License, Version 2.0 with LLVM Exceptions (https://x86-64.net/licenses/llvm-LICENSE.txt).

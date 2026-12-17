@@ -33,6 +33,17 @@ tags: ["渗透测试", "授权范围"]
 
 在 `src/lib/curriculum/` 管理各目录的学习路径、知识节点与资料。在 `src/lib/blog.ts` 管理站名和一级目录顺序。文章的 `category` 对应专题或渗透测试阶段的 ID，`topic` 使用该分类下的现有主题名称。文章列表、知识树节点和站内搜索会在构建时更新。
 
+## 更新汇编参考
+
+从 [x86-64.net 数据页](https://x86-64.net/about/#instruction-dataset) 获取 `insn.json`，并从 [Arm A64 版本说明](https://support.arm.com/documentation/109389/) 获取相应版本的 A64 XML 资料包。解包后，传入含 `index.xml`、`fpsimdindex.xml`、`sveindex.xml` 和 `mortlachindex.xml` 的版本目录。
+
+```sh
+python3 scripts/build-assembly-index.py /path/to/insn.json /path/to/ISA_A64_xml_A_profile-2026-09
+npm run build
+```
+
+提交重新生成的 `src/data/assembly/` 索引，同步更新参考页的资料链接与许可声明。手写词条和常见指令的中文释义在 `src/lib/assembly-terms.ts`。
+
 ## 发布到 GitHub Pages
 
 将源码推送到 GitHub 仓库，在仓库的 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。在 **Actions** 中运行 **Deploy blog to GitHub Pages** 完成首次发布。以后推送到默认分支时，工作流会自动构建和部署。工作流会从 Pages 配置读取网址的子路径，支持项目站点、用户站点和自定义域名。

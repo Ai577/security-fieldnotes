@@ -1,0 +1,183 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { url } from '../../lib/blog';
+import { termGroups } from '../../lib/assembly-terms';
+import x86 from '../../data/assembly/x86-64.json';
+import arm from '../../data/assembly/arm64.json';
+
+const examples = {
+  'x86-64': ['MOV', 'RET', 'EAX', 'EDI', 'keep', 'JBE', 'VPADDD', 'TILELOADD'],
+  arm64: ['MOV', 'RET', 'W0', 'NZCV', 'B.LS', 'AESE', 'PTRUE', 'FMOPA'],
+};
+---
+<Base title="汇编指令参考" description="搜索 x86-64 和 ARM64 的基础指令、扩展、助记符、寄存器、条件后缀与汇编语法。" active="assembly/">
+  <div class="shell interior assembly-reference" data-assembly data-base={url('assembly/')}>
+    <header class="page-intro reference-heading">
+      <div class="page-mark"><Icon name="book" size={24} /></div>
+      <h1>汇编指令参考</h1>
+      <p>按架构查助记符、指令变体、寄存器与语法。查到同名指令时，结合目标架构和操作数判断它做了什么。</p>
+    </header>
+
+    <section class="lookup" aria-label="汇编词条查询">
+      <form class="lookup-controls" data-controls hidden>
+        <div class="lookup-top">
+          <fieldset class="architecture">
+            <legend>架构</legend>
+            <div class="architecture-options">
+              <label><input type="radio" name="arch" value="x86-64" checked /><span>x86-64</span></label>
+              <label><input type="radio" name="arch" value="arm64" /><span>ARM64</span></label>
+            </div>
+          </fieldset>
+          <label class="lookup-search">
+            <span>关键词</span>
+            <input name="q" type="search" placeholder="输入指令、寄存器或扩展名" autocomplete="off" spellcheck="false" maxlength="120" />
+          </label>
+          <label>
+            <span>指令集与扩展</span>
+            <select name="ext"><option value="">全部指令集</option></select>
+          </label>
+          <label>
+            <span>词条类型</span>
+            <select name="kind">
+              <option value="">全部类型</option>
+              <option value="instruction">指令</option>
+              {Object.entries(termGroups).map(([key, label]) => <option value={key}>{label}</option>)}
+            </select>
+          </label>
+        </div>
+        <div class="lookup-examples">
+          <span>试查</span>
+          {Object.entries(examples).map(([arch, words]) => (
+            <div data-examples={arch} hidden={arch !== 'x86-64'}>
+              {words.map((word) => <button type="button" data-example={word}>{word}</button>)}
+            </div>
+          ))}
+        </div>
+      </form>
+      <noscript>
+        <p class="assembly-static">启用 JavaScript 可搜索本页，也可直接查看 <a href={url('assembly/x86-64.json')}>x86-64 JSON</a> 或 <a href={url('assembly/arm64.json')}>ARM64 JSON</a>。</p>
+      </noscript>
+      <p class="lookup-status" data-status role="status"></p>
+      <button class="secondary-button" type="button" data-retry hidden>重新加载指令索引</button>
+      <ol class="lookup-results" data-results aria-label="汇编查询结果"></ol>
+      <template data-result>
+        <li>
+          <div class="result-heading">
+            <h2><code data-name></code></h2>
+            <span class="result-type" data-type></span>
+          </div>
+          <p class="result-summary" data-summary></p>
+          <p class="result-aliases" data-aliases></p>
+          <p class="result-extensions" data-extensions></p>
+          <details class="result-details" data-details>
+            <summary>指令形式与资料</summary>
+            <ul data-forms></ul>
+            <a data-reference rel="noopener">查看指令资料 <span aria-hidden="true">↗</span></a>
+          </details>
+        </li>
+      </template>
+      <nav class="lookup-pager" aria-label="查询结果分页" data-pager hidden>
+        <button class="secondary-button" type="button" data-page="-1">上一页</button>
+        <span data-page-label></span>
+        <button class="secondary-button" type="button" data-page="1">下一页</button>
+      </nav>
+    </section>
+
+    <aside class="assembly-sources" aria-labelledby="assembly-sources">
+      <h2 id="assembly-sources">收录范围与资料版本</h2>
+      <ul>
+        <li><strong>x86-64</strong> 收录 {x86.entries.length.toLocaleString('en-US')} 个助记符及助记符族，包含 Intel 和 AMD 扩展与标明模式限制的历史指令。数据来自 x86-64.net {x86.snapshot} 快照，底层使用 Intel XED v2026.08.23。常见词条有中文释义，其余沿用英文摘要。根据具体操作数形式核对模式、CPUID 和异常条件。 <a href="https://x86-64.net/about/#instruction-dataset">数据来源</a> · <a href="https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html">Intel 手册</a> · <a href="https://docs.amd.com/v/u/en-US/24594">AMD64 手册卷 3</a></li>
+        <li><strong>ARM64</strong> 收录 {arm.entries.length.toLocaleString('en-US')} 个助记符及助记符族，依据 Arm A-profile A64 {arm.snapshot} 的基础、AdvSIMD/FP、SVE 和 SME 索引。词条给出操作概要、变体名称及 FEAT 条件。可按变体列出的文件名在原版包中查看操作数细节、伪代码及异常。 <a href="https://support.arm.com/documentation/ddi0602/2026-09">Arm A64 指令规范</a> · <a href="https://support.arm.com/documentation/109389/">版本说明</a> · <a href="https://developer.arm.com/-/cdn-downloads/permalink/Exploration-Tools-A64-ISA/ISA_A64/ISA_A64_xml_A_profile-2026-09.tar.gz">Arm 原版资料包</a></li>
+        <li><strong>汇编语法</strong> 随汇编器而变。寄存器按架构查询，具体参数和返回寄存器以平台 ABI 为准。 <a href="https://sourceware.org/binutils/docs/as/">GNU as 手册</a> · <a href="https://www.nasm.us/xdoc/2.16.03/html/nasmdoc3.html">NASM 语言参考</a> · <a href={url('articles/assembly-instructions-for-reversing/')}>逆向分析常用汇编指令</a></li>
+      </ul>
+      <p class="source-credit">x86-64.net 的索引和英文摘要按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用，本站筛选、重排并增补释义。格式资料源自 Intel XED。 <a href={url('assembly/licenses/x86-notice.txt')}>原始声明</a> · <a href={url('assembly/licenses/intel-xed.txt')}>Intel XED 许可</a> · <a href={url('assembly/licenses/llvm.txt')}>LLVM 许可</a></p>
+    </aside>
+  </div>
+</Base>
+<script>
+  import '../../lib/assembly-search';
+</script>
+<style>
+  .assembly-reference { max-width: 1030px; }
+  .reference-heading { margin-bottom: 25px; }
+  .lookup-controls {
+    display: grid;
+    gap: 15px;
+    padding: 18px;
+    background: #fdfdf9;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .lookup-top {
+    display: grid;
+    grid-template-columns: max-content minmax(175px, 1fr) minmax(150px, 185px) minmax(110px, 130px);
+    align-items: end;
+    gap: 12px;
+  }
+  .lookup-top > label { display: grid; gap: 6px; min-width: 0; }
+  .lookup-top label > span, .architecture legend, .lookup-examples > span { font-size: 13px; font-weight: 650; color: var(--muted); }
+  .lookup-top input[type="search"], .lookup-top select {
+    font: inherit;
+    border: 1px solid #d1d9c8;
+    border-radius: 7px;
+    min-height: 42px;
+    min-width: 0;
+    width: 100%;
+    background: white;
+    color: var(--ink);
+    padding: 0 9px;
+  }
+  .architecture { margin: 0; min-width: 0; padding: 0; border: 0; }
+  .architecture legend { margin-bottom: 6px; padding: 0; }
+  .architecture-options { display: flex; gap: 2px; padding: 3px; border: 1px solid #d1d9c8; border-radius: 7px; background: #f2f4ec; }
+  .architecture label { position: relative; cursor: pointer; }
+  .architecture input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .architecture label > span { display: inline-flex; min-height: 34px; align-items: center; border-radius: 5px; padding: 0 10px; white-space: nowrap; }
+  .architecture input:checked + span { background: var(--forest); color: #fff; }
+  .architecture input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+  .lookup-examples, .lookup-examples > div { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .lookup-examples > span { margin-right: 4px; }
+  .lookup-examples button {
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 5px 9px;
+    color: var(--forest);
+    background: #f4f7ed;
+    font: 12px var(--mono);
+  }
+  .lookup-examples button:hover { background: #e3ecd9; }
+  .lookup-status, .assembly-static { padding: 16px 0 10px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .lookup-results, .result-details ul { list-style: none; margin: 0; padding: 0; }
+  .lookup-results > li { padding: 16px 4px 15px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .lookup-results > li:last-child { border-bottom: 1px solid var(--line); }
+  .result-heading { display: flex; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; }
+  .result-heading h2 { font-size: 19px; line-height: 1.3; font-weight: 680; color: var(--forest); }
+  code { font-family: var(--mono); }
+  .result-type { font-size: 12px; line-height: 1.5; color: var(--green); }
+  .result-summary { margin-top: 5px; font-size: 15px; line-height: 1.65; }
+  .result-aliases, .result-extensions, .result-details { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .result-details summary { cursor: pointer; width: fit-content; color: var(--green); font-weight: 650; }
+  .result-details ul { margin: 7px 0 9px; padding-left: 12px; border-left: 2px solid #dfe7d8; }
+  .result-details :global(li + li) { margin-top: 7px; }
+  .result-details :global(small) { display: block; color: var(--muted); }
+  .source-credit a, .assembly-sources a, .assembly-static a, .result-details a { text-decoration: underline; text-underline-offset: 3px; color: var(--green); }
+  .lookup-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 15px; padding-top: 22px; }
+  .lookup-pager span { font-size: 13px; color: var(--muted); }
+  .lookup-pager button:disabled { opacity: .47; cursor: default; }
+  .assembly-sources { margin-top: 37px; border-top: 1px solid var(--line); padding-top: 22px; line-height: 1.75; color: var(--muted); }
+  .assembly-sources h2 { font-size: 19px; color: var(--ink); }
+  .assembly-sources ul { padding-left: 1.4em; }
+  .assembly-sources li, .source-credit { font-size: 13px; }
+  .assembly-sources li + li { margin-top: 10px; }
+  @media (max-width: 790px) {
+    .lookup-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 480px) {
+    .lookup-controls { padding: 13px; }
+    .architecture, .lookup-search { grid-column: 1 / -1; }
+    .architecture-options { width: fit-content; }
+    .lookup-top input[type="search"], .lookup-top select { font-size: 14px; }
+    .result-heading h2 { font-size: 17px; }
+  }
+</style>

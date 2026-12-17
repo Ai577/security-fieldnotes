@@ -10,7 +10,7 @@ tags: ["逆向分析", "汇编", "x86-64", "ARM64", "条件跳转", "调用约�
 
 阅读反汇编时，先识别目标架构、操作数宽度和汇编语法，再判断每条指令改变的是寄存器、内存、状态标志还是控制流。本文的 x86-64 例子使用 Intel 语法，目标通常在左侧。ARM64 示例使用 A64 语法。参数和返回值位置还需要核对平台的调用约定。 [Intel 指令参考](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html) · [Arm A64 指令集指南](https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/Armv8-A%20Instruction%20Set%20Architecture.pdf)
 
-可以从[本文汇编关键词速查](#本文汇编关键词速查)按词查阅，也可以先读[逐词示例](#逐词读懂-x86-64-汇编)。
+查询任一助记符、寄存器或扩展，可打开 [x86-64 与 ARM64 汇编指令参考](../../assembly/)。本篇提供[逐词示例](#逐词读懂-x86-64-汇编)和[示例词表](#本文汇编关键词速查)。
 
 ## 数据移动、寻址与位宽
 

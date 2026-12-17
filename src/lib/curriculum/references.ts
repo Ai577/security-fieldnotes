@@ -77,6 +77,7 @@ export const references = {
   fw: { title: 'NIST SP 800-193 固件韧性指南', href: 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-193.pdf' },
   zephyr: { title: 'Zephyr 日志文档', href: 'https://docs.zephyrproject.org/latest/services/logging/index.html' },
   armArticle: { title: '本站 · 从反汇编读懂一次函数调用', href: 'articles/reading-an-arm64-function-call/' },
+  assemblyReference: { title: '本站 · x86-64 与 ARM64 汇编参考', href: 'assembly/' },
   cppArticle: { title: '本站 · C++ 对象生命周期错误', href: 'articles/cpp-lifetime-release-path/' },
   modbusArticle: { title: '本站 · Modbus/TCP 离线流量', href: 'articles/modbus-tcp-offline-traffic/' },
   flipperArticle: { title: '本站 · Flipper Zero 学习大纲', href: 'articles/flipper-zero-learning-outline/' },
